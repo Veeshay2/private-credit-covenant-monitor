@@ -10,8 +10,19 @@ DISPLAY_COLS = [
 
 
 def main() -> None:
-    raw_df = run_ingestion()
+    raw_df = run_ingestion(offline=True)
     base_df = compute_credit_metrics(raw_df)
+    print(base_df[[
+    "ticker",
+    "ebitda",
+    "total_debt",
+    "cash",
+    "cfads",
+    "total_debt_service",
+    "net_leverage",
+    "dscr",
+    "covenant_status"
+]].to_string(index=False))
     stress_df = run_downside_stress(raw_df, ebitda_haircut=0.15, rate_shock_bps=200.0)
 
     print("\n=== BASE CASE: BORROWER COVENANT MONITOR ===")

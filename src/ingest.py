@@ -102,16 +102,37 @@ def fetch_yfinance_snapshot(ticker: str, meta: dict) -> dict | None:
         return None
 
 
-def run_ingestion() -> pd.DataFrame:
+
+def run_ingestion(offline: bool = True) -> pd.DataFrame:
     conn = init_db()
-    records = []
 
-    for ticker, meta in BORROWERS.items():
-        snap = fetch_yfinance_snapshot(ticker, meta)
-        if snap:
-            records.append(snap)
+    try:
+        if offline:
+            df = get_fallback_data()
+        else:
+            records = []
 
-    df = pd.DataFrame(records) if records else get_fallback_data()
-    df.to_sql("borrower_financials", conn, if_exists="replace", index=False)
-    conn.close()
-    return df
+            for ticker, meta in BORROWERS.items():
+                snap = fetch_yfinance_snapshot(ticker, meta)
+
+                if snap is not None:
+                    records.append(snap)
+
+            df = (
+                pd.DataFrame(records)
+                if records
+                else get_fallback_data()
+            )
+
+        df.to_sql(
+            "borrower_financials",
+            conn,
+            if_exists="replace",
+            index=False
+        )
+
+        return df
+
+    finally:
+        conn.close()
+
