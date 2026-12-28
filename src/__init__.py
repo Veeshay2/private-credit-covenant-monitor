@@ -1,1 +1,1 @@
-# Credit monitor package
+"""Private credit covenant monitoring and stress-testing package."""
